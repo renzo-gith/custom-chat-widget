@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hiroshi Chat Overlay</title>
+    <!--
+        Hiroshi — chat widget (Figma: Chat Widget > Hiroshi)
+        Tipe: regular (bingkai putih + kilau), member (krem + mochi), moderator & owner (emas + sayap).
+        Lebar kotak mengikuti panjang teks (maksimal selebar area), teks rata tengah.
+        Animasi: slide in dari kiri, slide out ke kiri. Aset tidak beranimasi.
+        Logika chat: ../Core/renzo-chat-core.js
+    -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@700&family=Fredoka:wght@500&display=swap');
+
+        :root {
+            --k: 1;
+            --u: calc(1px * var(--k));
+            --asset: "Asset/";
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+        }
+
+        #chat-container {
+            position: fixed;
+            bottom: calc(24 * var(--u));
+            left: calc(48 * var(--u));
+            right: calc(48 * var(--u));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: calc(30 * var(--u));
+        }
+
+        #message-list-wrapper { width: 100%; }
+
+        /* ---------- Satu pesan ---------- */
+        .chat-message {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: fit-content;
+            max-width: 100%;
+            min-width: calc(200 * var(--u));
+            box-sizing: border-box;
+            opacity: 0;
+            animation: slideIn .45s cubic-bezier(.22, .9, .3, 1) forwards;
+
+            /* Default: regular */
+            --box: url("Asset/box-regular.png");
+            --tag: url("Asset/tag-gold.png");
+            --text: #C59B57;
+            --tag-text: #FFFFFF;
+            --pad-x: 30;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; translate: calc(-60 * var(--u)) 0; }
+            to   { opacity: 1; translate: 0 0; }
+        }
+
+        .chat-message.fade-out {
+            animation: slideOut .5s cubic-bezier(.5, 0, .75, 0) forwards;
+        }
+
+        @keyframes slideOut {
+            from { opacity: 1; translate: 0 0; }
+            to   { opacity: 0; translate: calc(-60 * var(--u)) 0; }
+        }
+
+        /* ---------- Label nama ---------- */
+        .badge {
+            position: relative;
+            z-index: 3;
+            box-sizing: border-box;
+            height: calc(21 * var(--u));
+            min-width: calc(96 * var(--u));
+            margin-bottom: calc(-11.5 * var(--u));
+            padding: 0 calc(10 * var(--u));
+            border-style: solid;
+            border-width: 0 calc(10 * var(--u));
+            border-image: var(--tag) 0 40 fill / 0 calc(10 * var(--u)) stretch;
+            color: var(--tag-text);
+            font: 500 calc(12 * var(--u))/calc(21 * var(--u)) 'Fredoka', sans-serif;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .truncate-text {
+            display: inline-block;
+            max-width: calc(200 * var(--u));
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            vertical-align: top;
+        }
+
+        /* ---------- Kotak pesan ---------- */
+        .message {
+            position: relative;
+            z-index: 1;
+            box-sizing: border-box;
+            max-width: 100%;
+            min-width: calc(200 * var(--u));
+            min-height: calc(60 * var(--u));
+            padding: calc(2 * var(--u)) calc(var(--pad-x) * var(--u));
+            border-style: solid;
+            border-width: calc(16 * var(--u));
+            border-image: var(--box) 48 fill / calc(16 * var(--u)) stretch;
+            color: var(--text);
+            font-size: calc(18 * var(--u));
+            font-weight: 700;
+            line-height: calc(24 * var(--u));
+            text-align: center;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .message img,
+        .message svg {
+            width: 1.3em;
+            height: 1.3em;
+            vertical-align: middle;
+        }
+
+        .message img.content-img,
+        .message video.content-img {
+            margin: 6px auto 0;
+        }
+
+        .alert-subtitle {
+            display: block;
+            font-size: 0.75em;
+            opacity: 0.85;
+        }
+
+        /* Ornamen: pseudo-element tanpa animasi */
+        .message::before,
+        .message::after,
+        .chat-message::before,
+        .chat-message::after,
+        .badge::before,
+        .badge::after {
+            position: absolute;
+            pointer-events: none;
+            background: center / 100% 100% no-repeat;
+        }
+
+        /* ===== Regular: kilau kiri-kanan + lingkaran di atas label ===== */
+        .chat-message.regular .message::before,
+        .chat-message.regular .message::after {
+            content: "";
+            top: calc(-12.3 * var(--u));
+            width: calc(52.7 * var(--u));
+            height: calc(52.7 * var(--u));
+            background-image: url("Asset/sparkle.png");
+        }
+        .chat-message.regular .message::before { left: calc(-41.8 * var(--u)); }
+        .chat-message.regular .message::after { right: calc(-41.9 * var(--u)); }
+        .chat-message.regular .badge::before {
+            content: "";
+            left: 50%;
+            top: calc(-8.9 * var(--u));
+            width: calc(38.8 * var(--u));
+            height: calc(7.2 * var(--u));
+            translate: -50% 0;
+            background-image: url("Asset/halo.png");
+        }
+
+        /* ===== Member: krem + mochi, kilau atas-bawah, permata di label ===== */
+        .chat-message.member,
+        .chat-message.new-subscriber,
+        .chat-message.gifted-membership {
+            --box: url("Asset/box-member.png");
+        }
+        .chat-message.member .message::before,
+        .chat-message.member .message::after {
+            content: "";
+            bottom: calc(-20.3 * var(--u));
+            width: calc(35.5 * var(--u));
+            height: calc(34.5 * var(--u));
+            background-image: url("Asset/mochi.png");
+        }
+        .chat-message.member .message::before { left: calc(-28.7 * var(--u)); }
+        .chat-message.member .message::after { right: calc(-26.8 * var(--u)); }
+        .chat-message.member::before,
+        .chat-message.member::after {
+            content: "";
+            left: 50%;
+            width: calc(28.4 * var(--u));
+            height: calc(28.4 * var(--u));
+            translate: -50% 0;
+            background-image: url("Asset/sparkle-small.png");
+        }
+        .chat-message.member::before { top: calc(-13.7 * var(--u)); z-index: 0; }
+        .chat-message.member::after { bottom: calc(-14.2 * var(--u)); z-index: 2; }
+
+        /* ===== Moderator & Owner: emas + sayap, kilau kecil di bawah ===== */
+        .chat-message.moderator,
+        .chat-message.owner {
+            --box: url("Asset/box-moderator.png");
+            --tag: url("Asset/tag-white.png");
+            --text: #FFFFFF;
+            --tag-text: #C59B57;
+            --pad-x: 40;
+        }
+        .chat-message.moderator .message::before,
+        .chat-message.moderator .message::after,
+        .chat-message.owner .message::before,
+        .chat-message.owner .message::after {
+            content: "";
+            top: calc(-37 * var(--u));
+            width: calc(92.6 * var(--u));
+            height: calc(90.4 * var(--u));
+        }
+        .chat-message.moderator .message::before,
+        .chat-message.owner .message::before {
+            left: calc(-55.5 * var(--u));
+            background-image: url("Asset/wing-left.png");
+        }
+        .chat-message.moderator .message::after,
+        .chat-message.owner .message::after {
+            right: calc(-54.1 * var(--u));
+            background-image: url("Asset/wing-right.png");
+        }
+        .chat-message.moderator::before,
+        .chat-message.moderator::after,
+        .chat-message.owner::before,
+        .chat-message.owner::after {
+            content: "";
+            bottom: calc(-13.2 * var(--u));
+            width: calc(28.4 * var(--u));
+            height: calc(28.4 * var(--u));
+            z-index: 2;
+            background-image: url("Asset/sparkle-small.png");
+        }
+        .chat-message.moderator::before,
+        .chat-message.owner::before { left: calc(27.3 * var(--u)); }
+        .chat-message.moderator::after,
+        .chat-message.owner::after { right: calc(28.3 * var(--u)); }
+
+        /* Permata di kiri-kanan label (member, moderator, owner) */
+        .chat-message.member .badge::before,
+        .chat-message.member .badge::after,
+        .chat-message.moderator .badge::before,
+        .chat-message.moderator .badge::after,
+        .chat-message.owner .badge::before,
+        .chat-message.owner .badge::after {
+            content: "";
+            top: calc(2.3 * var(--u));
+            width: calc(9 * var(--u));
+            height: calc(16.4 * var(--u));
+            background-image: url("Asset/gem.png");
+        }
+        .chat-message.member .badge::before,
+        .chat-message.moderator .badge::before,
+        .chat-message.owner .badge::before { left: calc(-11.5 * var(--u)); }
+        .chat-message.member .badge::after,
+        .chat-message.moderator .badge::after,
+        .chat-message.owner .badge::after { right: calc(-11.2 * var(--u)); }
+
+        /* Donasi: pakai gaya member */
+        .chat-message.donation {
+            --box: url("Asset/box-member.png");
+        }
+    </style>
+</head>
+
+<body>
+    <div id="chat-container">
+        <div id="message-list-wrapper">
+            <div id="spacer" style="height: 2200px; width: 100%;"></div>
+        </div>
+    </div>
+    <script>
+        window.RENZO_WIDGET = {
+            streamers: [],                          // Nama akun streamer (Owner), contoh: ["Hiroshi"]
+            platforms: ["youtube", "tiktok", "twitch"],
+            showMemberBadge: false
+        };
+    </script>
+    <script src="../Core/renzo-chat-core.js"></script>
+</body>
+
+</html>
