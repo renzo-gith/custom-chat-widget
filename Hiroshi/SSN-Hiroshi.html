@@ -8,6 +8,7 @@
     <!--
         Hiroshi — chat widget (Figma: Chat Widget > Hiroshi)
         Tipe: regular (bingkai putih + kilau), member (krem + mochi), moderator & owner (emas + sayap).
+        Hanya chat: pengumuman member baru & gift membership tidak ditampilkan.
         Lebar kotak mengikuti panjang teks (maksimal selebar area), teks rata tengah.
         Animasi: slide in dari kiri, slide out ke kiri. Aset tidak beranimasi.
         Logika chat: ../Core/renzo-chat-core.js
@@ -156,17 +157,19 @@
             background: center / 100% 100% no-repeat;
         }
 
-        /* ===== Regular: kilau kiri-kanan + lingkaran di atas label ===== */
-        .chat-message.regular .message::before,
-        .chat-message.regular .message::after {
+        /* ===== Regular: kilau kiri-kanan (di tengah, di belakang kotak) + lingkaran di atas label ===== */
+        .chat-message.regular::before,
+        .chat-message.regular::after {
             content: "";
-            top: calc(-12.3 * var(--u));
+            z-index: 0;
+            top: calc((100% + 9.5 * var(--u)) / 2);
             width: calc(52.7 * var(--u));
             height: calc(52.7 * var(--u));
+            translate: 0 -50%;
             background-image: url("Asset/sparkle.png");
         }
-        .chat-message.regular .message::before { left: calc(-41.8 * var(--u)); }
-        .chat-message.regular .message::after { right: calc(-41.9 * var(--u)); }
+        .chat-message.regular::before { left: calc(-25.8 * var(--u)); }
+        .chat-message.regular::after { right: calc(-25.9 * var(--u)); }
         .chat-message.regular .badge::before {
             content: "";
             left: 50%;
@@ -203,7 +206,7 @@
             background-image: url("Asset/sparkle-small.png");
         }
         .chat-message.member::before { top: calc(-13.7 * var(--u)); z-index: 0; }
-        .chat-message.member::after { bottom: calc(-14.2 * var(--u)); z-index: 2; }
+        .chat-message.member::after { bottom: calc(-14.2 * var(--u)); z-index: 0; }
 
         /* ===== Moderator & Owner: emas + sayap, kilau kecil di bawah ===== */
         .chat-message.moderator,
@@ -219,7 +222,7 @@
         .chat-message.owner .message::before,
         .chat-message.owner .message::after {
             content: "";
-            top: calc(-37 * var(--u));
+            bottom: calc(-25.4 * var(--u));
             width: calc(92.6 * var(--u));
             height: calc(90.4 * var(--u));
         }
@@ -286,7 +289,8 @@
         window.RENZO_WIDGET = {
             streamers: [],                          // Nama akun streamer (Owner), contoh: ["Hiroshi"]
             platforms: ["youtube", "tiktok", "twitch"],
-            showMemberBadge: false
+            showMemberBadge: false,
+            hideMemberships: true                   // hanya chat: member baru & gift tidak ditampilkan
         };
     </script>
     <script src="../Core/renzo-chat-core.js"></script>
