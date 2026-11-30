@@ -10,7 +10,7 @@
         Tipe: regular (bingkai putih + kilau), member (krem + mochi), moderator & owner (emas + sayap).
         Hanya chat: pengumuman member baru & gift membership tidak ditampilkan.
         Lebar kotak mengikuti panjang teks (maksimal selebar area), teks rata tengah.
-        Animasi: slide in dari kiri, slide out ke kiri. Aset tidak beranimasi.
+        Animasi: slide in dari bawah ke atas, slide out ke atas. Aset tidak beranimasi.
         Logika chat: ../Core/renzo-chat-core.js
     -->
     <style>
@@ -66,7 +66,7 @@
         }
 
         @keyframes slideIn {
-            from { opacity: 0; translate: calc(-60 * var(--u)) 0; }
+            from { opacity: 0; translate: 0 calc(40 * var(--u)); }
             to   { opacity: 1; translate: 0 0; }
         }
 
@@ -76,7 +76,7 @@
 
         @keyframes slideOut {
             from { opacity: 1; translate: 0 0; }
-            to   { opacity: 0; translate: calc(-60 * var(--u)) 0; }
+            to   { opacity: 0; translate: 0 calc(-40 * var(--u)); }
         }
 
         /* ---------- Label nama ---------- */
@@ -195,7 +195,7 @@
             background-image: url("Asset/mochi.png");
         }
         .chat-message.member .message::before { left: calc(-28.7 * var(--u)); }
-        .chat-message.member .message::after { right: calc(-26.8 * var(--u)); }
+        .chat-message.member .message::after { right: calc(-26.8 * var(--u)); scale: -1 1; }
         .chat-message.member::before,
         .chat-message.member::after {
             content: "";
