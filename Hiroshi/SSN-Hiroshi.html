@@ -8,7 +8,7 @@
     <!--
         Hiroshi — chat widget (Figma: Chat Widget > Hiroshi)
         Tipe: regular (bingkai putih + kilau), member (krem + mochi), moderator & owner (emas + sayap).
-        Hanya chat: pengumuman member baru & gift membership tidak ditampilkan.
+        Hanya chat biasa dari YouTube & TikTok: member baru, gift, Super Chat/donasi, dan event tidak ditampilkan.
         Lebar kotak mengikuti panjang teks (maksimal selebar area), teks rata tengah.
         Animasi: slide in dari bawah ke atas, slide out ke atas. Aset tidak beranimasi.
         Logika chat: ../Core/renzo-chat-core.js
@@ -288,9 +288,10 @@
     <script>
         window.RENZO_WIDGET = {
             streamers: [],                          // Nama akun streamer (Owner), contoh: ["Hiroshi"]
-            platforms: ["youtube", "tiktok", "twitch"],
+            platforms: ["youtube", "tiktok"],       // hanya live YouTube & TikTok
             showMemberBadge: false,
-            hideMemberships: true                   // hanya chat: member baru & gift tidak ditampilkan
+            hideMemberships: true,                  // member baru & gift membership tidak ditampilkan
+            hideDonations: true                     // Super Chat / donasi / gift TikTok tidak ditampilkan
         };
     </script>
     <script src="../Core/renzo-chat-core.js"></script>
