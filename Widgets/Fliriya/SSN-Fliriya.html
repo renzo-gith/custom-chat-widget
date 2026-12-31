@@ -10,8 +10,9 @@
         Tipe: regular (biru muda + ornamen oranye + awan), member (navy + merah-emas + ombak + awan navy),
               moderator & owner (merah + oranye + ombak + awan oranye).
         Label platform (YouTube / TikTok / Twitch) mengikuti asal chat.
-        Lebar kotak tetap, tinggi kotak menyesuaikan panjang teks.
-        Ukuran otomatis mengikuti lebar Browser Source (lebar desain 440). &scale=1.2 untuk ukuran manual.
+        Hanya menampilkan chat (tanpa membership baru, gift, dan donasi).
+        Lebar kotak mengikuti lebar Browser Source (disarankan minimal 440), tinggi menyesuaikan panjang teks.
+        Ukuran teks tetap; perbesar dengan &scale=1.5.
         Animasi: kotak pop up biasa; awan fade in dari tengah; ornamen oranye mask in.
                  Label nama dan label platform muncul bersamaan dengan kotak.
         Logika chat: ../../Core/renzo-chat-core.js
@@ -22,6 +23,8 @@
         :root {
             --k: 1;
             --u: calc(1px * var(--k));
+            /* Lebar kotak mengikuti lebar canvas; 83 = ruang ornamen kiri + kanan */
+            --w: max(calc(200 * var(--u)), calc(100vw - 83 * var(--u)));
             --bounce: cubic-bezier(.34, 1.56, .64, 1);
             --smooth: cubic-bezier(.65, 0, .35, 1);
         }
@@ -46,7 +49,7 @@
         }
 
         #message-list-wrapper {
-            width: calc(357 * var(--u));
+            width: var(--w);
         }
 
         /* =====================================================
@@ -57,13 +60,19 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            width: calc(357 * var(--u));
+            width: var(--w);
             margin-top: calc(34 * var(--u));
 
             /* Default: regular */
-            --box-top: url("Asset/box-regular-top.png");
-            --box-mid: url("Asset/box-regular-mid.png");
-            --box-bottom: url("Asset/box-regular-bottom.png");
+            --b-tl: url("Asset/box-regular-tl.png");
+            --b-tc: url("Asset/box-regular-tc.png");
+            --b-tr: url("Asset/box-regular-tr.png");
+            --b-ml: url("Asset/box-regular-ml.png");
+            --b-mc: url("Asset/box-regular-mc.png");
+            --b-mr: url("Asset/box-regular-mr.png");
+            --b-bl: url("Asset/box-regular-bl.png");
+            --b-bc: url("Asset/box-regular-bc.png");
+            --b-br: url("Asset/box-regular-br.png");
             --tag-left: url("Asset/tag-regular-left.png");
             --tag-mid: url("Asset/tag-regular-mid.png");
             --tag-right: url("Asset/tag-regular-right.png");
@@ -79,7 +88,7 @@
             box-sizing: border-box;
             height: calc(26 * var(--u));
             min-width: calc(106 * var(--u));
-            max-width: calc(260 * var(--u));
+            max-width: min(calc(260 * var(--u)), calc(var(--w) - 60 * var(--u)));
             margin-bottom: calc(-14 * var(--u));
             margin-right: calc(43.6 * var(--u));     /* ruang label platform, supaya pasangannya tetap di tengah */
             padding: 0 calc(20 * var(--u));
@@ -112,7 +121,7 @@
 
         .truncate-text {
             display: inline-block;
-            max-width: calc(220 * var(--u));
+            max-width: min(calc(220 * var(--u)), calc(var(--w) - 100 * var(--u)));
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -124,14 +133,20 @@
             position: relative;
             z-index: 1;
             box-sizing: border-box;
-            width: calc(357 * var(--u));
+            width: var(--w);
             min-height: calc(68 * var(--u));
             padding: calc(22.5 * var(--u)) calc(36 * var(--u));
-            /* 3 potong (atas, tengah melar, bawah) yang saling tumpang 1px: tanpa garis sambungan */
+            /* 9 potong yang saling tumpang 1px: sudut tetap, tengah melar ke samping dan ke bawah */
             background:
-                var(--box-top) center top / 100% calc(34 * var(--u)) no-repeat,
-                var(--box-bottom) center bottom / 100% calc(34 * var(--u)) no-repeat,
-                var(--box-mid) center calc(33 * var(--u)) / 100% calc(100% - 66 * var(--u)) no-repeat;
+                var(--b-tl) left top / calc(36 * var(--u)) calc(34 * var(--u)) no-repeat,
+                var(--b-tr) right top / calc(36 * var(--u)) calc(34 * var(--u)) no-repeat,
+                var(--b-bl) left bottom / calc(36 * var(--u)) calc(34 * var(--u)) no-repeat,
+                var(--b-br) right bottom / calc(36 * var(--u)) calc(34 * var(--u)) no-repeat,
+                var(--b-tc) center top / calc(100% - 70 * var(--u)) calc(34 * var(--u)) no-repeat,
+                var(--b-bc) center bottom / calc(100% - 70 * var(--u)) calc(34 * var(--u)) no-repeat,
+                var(--b-ml) left calc(33 * var(--u)) / calc(36 * var(--u)) calc(100% - 66 * var(--u)) no-repeat,
+                var(--b-mr) right calc(33 * var(--u)) / calc(36 * var(--u)) calc(100% - 66 * var(--u)) no-repeat,
+                var(--b-mc) center calc(33 * var(--u)) / calc(100% - 70 * var(--u)) calc(100% - 66 * var(--u)) no-repeat;
             color: var(--text);
             font-size: calc(18 * var(--u));
             font-weight: 700;
@@ -198,9 +213,15 @@
         .chat-message.new-subscriber,
         .chat-message.gifted-membership,
         .chat-message.donation {
-            --box-top: url("Asset/box-member-top.png");
-            --box-mid: url("Asset/box-member-mid.png");
-            --box-bottom: url("Asset/box-member-bottom.png");
+            --b-tl: url("Asset/box-member-tl.png");
+            --b-tc: url("Asset/box-member-tc.png");
+            --b-tr: url("Asset/box-member-tr.png");
+            --b-ml: url("Asset/box-member-ml.png");
+            --b-mc: url("Asset/box-member-mc.png");
+            --b-mr: url("Asset/box-member-mr.png");
+            --b-bl: url("Asset/box-member-bl.png");
+            --b-bc: url("Asset/box-member-bc.png");
+            --b-br: url("Asset/box-member-br.png");
             --tag-left: url("Asset/tag-member-left.png");
             --tag-mid: url("Asset/tag-member-mid.png");
             --tag-right: url("Asset/tag-member-right.png");
@@ -213,10 +234,10 @@
         .chat-message.donation .message::before {
             left: calc(0 * var(--u));
             bottom: calc(0 * var(--u));
-            width: calc(357.0 * var(--u));
+            right: calc(0 * var(--u));
             height: calc(48.0 * var(--u));
-            background-image: url("Asset/wave-member.png");
-            background-size: 100% 100%;
+            /* ujung tetap, ombak di tengah berulang mengikuti lebar */
+            border-image: url("Asset/wave-member.png") 6 150 0 fill / calc(2 * var(--u)) calc(50.0 * var(--u)) 0 round;
         }
         .orn.cloud-l {
             left: calc(-14.4 * var(--u)); top: calc(-17.4 * var(--u));
@@ -232,9 +253,15 @@
         /* ----- Moderator & Owner ----- */
         .chat-message.moderator,
         .chat-message.owner {
-            --box-top: url("Asset/box-moderator-top.png");
-            --box-mid: url("Asset/box-moderator-mid.png");
-            --box-bottom: url("Asset/box-moderator-bottom.png");
+            --b-tl: url("Asset/box-moderator-tl.png");
+            --b-tc: url("Asset/box-moderator-tc.png");
+            --b-tr: url("Asset/box-moderator-tr.png");
+            --b-ml: url("Asset/box-moderator-ml.png");
+            --b-mc: url("Asset/box-moderator-mc.png");
+            --b-mr: url("Asset/box-moderator-mr.png");
+            --b-bl: url("Asset/box-moderator-bl.png");
+            --b-bc: url("Asset/box-moderator-bc.png");
+            --b-br: url("Asset/box-moderator-br.png");
             --tag-left: url("Asset/tag-moderator-left.png");
             --tag-mid: url("Asset/tag-moderator-mid.png");
             --tag-right: url("Asset/tag-moderator-right.png");
@@ -245,10 +272,10 @@
         .chat-message.owner .message::before {
             left: calc(6 * var(--u));
             bottom: calc(7 * var(--u));
-            width: calc(343.0 * var(--u));
+            right: calc(7 * var(--u));
             height: calc(54.0 * var(--u));
-            background-image: url("Asset/wave-moderator.png");
-            background-size: 100% 100%;
+            /* ujung tetap, ombak di tengah berulang mengikuti lebar */
+            border-image: url("Asset/wave-moderator.png") 6 144 0 fill / calc(2 * var(--u)) calc(48.0 * var(--u)) 0 round;
         }
         .orn.cloud-ml {
             left: calc(-17.4 * var(--u)); bottom: calc(-6.9 * var(--u));
@@ -288,11 +315,11 @@
             opacity: 0;
             animation: cloudIn .8s cubic-bezier(.2, .8, .3, 1) .2s forwards;
         }
-        .orn.cloud-rr { --from: calc(-148 * var(--u)); }
-        .orn.cloud-l  { --from: calc(148 * var(--u)); }
-        .orn.cloud-r  { --from: calc(-133 * var(--u)); }
-        .orn.cloud-ml { --from: calc(144 * var(--u)); }
-        .orn.cloud-mr { --from: calc(-144 * var(--u)); }
+        .orn.cloud-rr { --from: calc(30.5 * var(--u) - var(--w) / 2); }
+        .orn.cloud-l  { --from: calc(var(--w) / 2 - 30.5 * var(--u)); }
+        .orn.cloud-r  { --from: calc(45.5 * var(--u) - var(--w) / 2); }
+        .orn.cloud-ml { --from: calc(var(--w) / 2 - 34.5 * var(--u)); }
+        .orn.cloud-mr { --from: calc(34.5 * var(--u) - var(--w) / 2); }
         @keyframes cloudIn {
             from { opacity: 0; translate: var(--from) 0; }
             to   { opacity: 1; translate: 0 0; }
@@ -329,18 +356,11 @@
         window.RENZO_WIDGET = {
             streamers: [],                          // Nama akun streamer (Owner), contoh: ["Fliriya"]
             platforms: ["youtube", "tiktok", "twitch"],
-            showMemberBadge: false
+            showMemberBadge: false,
+            hideMemberships: true,                  // hanya chat: tanpa membership baru & gift membership
+            hideDonations: true,                    // hanya chat: tanpa donasi & gift
+            tiktokGifterMember: false               // TikTok: member = subscriber & fan club, bukan pengirim gift
         };
-
-        // Ukuran otomatis mengikuti lebar Browser Source (lebar desain 440), kecuali &scale dipakai
-        (function () {
-            if (new URLSearchParams(location.search).has("scale")) return;
-            function fit() {
-                document.documentElement.style.setProperty("--k", Math.max(0.5, window.innerWidth / 440));
-            }
-            fit();
-            window.addEventListener("resize", fit);
-        })();
 
         // Tambahkan ornamen ke setiap pesan baru, sesuai tipenya
         (function () {
