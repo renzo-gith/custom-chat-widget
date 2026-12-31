@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fliriya Chat Overlay</title>
+    <!--
+        Fliriya — chat widget (Figma: Chat Widget > Fliriya, frame 971:6217)
+        Tipe: regular (biru muda + ornamen oranye + awan), member (navy + merah-emas + ombak + awan navy),
+              moderator & owner (merah + oranye + ombak + awan oranye).
+        Label platform (YouTube / TikTok / Twitch) mengikuti asal chat.
+        Lebar kotak tetap, tinggi kotak menyesuaikan panjang teks.
+        Ukuran otomatis mengikuti lebar Browser Source (lebar desain 440). &scale=1.2 untuk ukuran manual.
+        Animasi: kotak pop up biasa; awan fade in dari tengah; ornamen oranye mask in.
+                 Label nama dan label platform muncul bersamaan dengan kotak.
+        Logika chat: ../../Core/renzo-chat-core.js
+    -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@700&family=Fredoka:wght@500&display=swap');
+
+        :root {
+            --k: 1;
+            --u: calc(1px * var(--k));
+            --bounce: cubic-bezier(.34, 1.56, .64, 1);
+            --smooth: cubic-bezier(.65, 0, .35, 1);
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+        }
+
+        #chat-container {
+            position: fixed;
+            bottom: calc(30 * var(--u));
+            left: 0;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #message-list-wrapper {
+            width: calc(357 * var(--u));
+        }
+
+        /* =====================================================
+           STRUKTUR
+           ===================================================== */
+        .chat-message {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: calc(357 * var(--u));
+            margin-top: calc(34 * var(--u));
+
+            /* Default: regular */
+            --box-top: url("Asset/box-regular-top.png");
+            --box-mid: url("Asset/box-regular-mid.png");
+            --box-bottom: url("Asset/box-regular-bottom.png");
+            --tag-left: url("Asset/tag-regular-left.png");
+            --tag-mid: url("Asset/tag-regular-mid.png");
+            --tag-right: url("Asset/tag-regular-right.png");
+            --platform: url("Asset/platform-regular.png");
+            --text: #384A7F;
+            --tag-text: #FFFFFF;
+        }
+
+        /* ---------- Label nama ---------- */
+        .badge {
+            position: relative;
+            z-index: 3;
+            box-sizing: border-box;
+            height: calc(26 * var(--u));
+            min-width: calc(106 * var(--u));
+            max-width: calc(260 * var(--u));
+            margin-bottom: calc(-14 * var(--u));
+            margin-right: calc(43.6 * var(--u));     /* ruang label platform, supaya pasangannya tetap di tengah */
+            padding: 0 calc(20 * var(--u));
+            /* 3 potong (kiri, tengah melar, kanan) yang saling tumpang 1px: tanpa garis sambungan */
+            background:
+                var(--tag-left) left top / calc(14 * var(--u)) 100% no-repeat,
+                var(--tag-right) right top / calc(14 * var(--u)) 100% no-repeat,
+                var(--tag-mid) calc(13 * var(--u)) top / calc(100% - 26 * var(--u)) 100% no-repeat;
+            color: var(--tag-text);
+            font: 500 calc(12 * var(--u))/calc(26 * var(--u)) 'Fredoka', sans-serif;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        /* ---------- Label platform ---------- */
+        .platform {
+            position: absolute;
+            top: 0;
+            left: calc(100% + 4 * var(--u));
+            width: calc(39.6 * var(--u));
+            height: calc(26 * var(--u));
+            background:
+                var(--icon, none) center / auto calc(11.8 * var(--u)) no-repeat,
+                var(--platform) center / 100% 100% no-repeat;
+        }
+        .chat-message[data-type^="youtube"] { --icon: url("Asset/icon-youtube.png"); }
+        .chat-message[data-type^="youtube"] .platform { background-size: auto calc(9.6 * var(--u)), 100% 100%; }
+        .chat-message[data-type^="tiktok"]  { --icon: url("Asset/icon-tiktok.png"); }
+        .chat-message[data-type^="twitch"]  { --icon: url("Asset/icon-twitch.png"); }
+
+        .truncate-text {
+            display: inline-block;
+            max-width: calc(220 * var(--u));
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            vertical-align: top;
+        }
+
+        /* ---------- Kotak pesan: lebar tetap, tinggi ikut teks ---------- */
+        .message {
+            position: relative;
+            z-index: 1;
+            box-sizing: border-box;
+            width: calc(357 * var(--u));
+            min-height: calc(68 * var(--u));
+            padding: calc(22.5 * var(--u)) calc(36 * var(--u));
+            /* 3 potong (atas, tengah melar, bawah) yang saling tumpang 1px: tanpa garis sambungan */
+            background:
+                var(--box-top) center top / 100% calc(34 * var(--u)) no-repeat,
+                var(--box-bottom) center bottom / 100% calc(34 * var(--u)) no-repeat,
+                var(--box-mid) center calc(33 * var(--u)) / 100% calc(100% - 66 * var(--u)) no-repeat;
+            color: var(--text);
+            font-size: calc(18 * var(--u));
+            font-weight: 700;
+            line-height: calc(23 * var(--u));
+            text-align: center;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .message img,
+        .message svg {
+            width: 1.3em;
+            height: 1.3em;
+            vertical-align: middle;
+        }
+
+        .message img.content-img,
+        .message video.content-img {
+            margin: 6px auto 0;
+        }
+
+        .alert-subtitle {
+            display: block;
+            font-size: 0.75em;
+            opacity: 0.85;
+        }
+
+        /* Motif di dalam kotak (di belakang teks) */
+        .message::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            pointer-events: none;
+            background: no-repeat;
+        }
+
+        /* Ornamen: elemen <i class="orn ..."> ditambahkan oleh skrip di bawah */
+        .orn {
+            position: absolute;
+            z-index: 2;
+            pointer-events: none;
+            background: center / 100% 100% no-repeat;
+        }
+
+        /* =====================================================
+           ASET PER TIPE
+           ===================================================== */
+
+        /* ----- Regular ----- */
+        .orn.swoosh {
+            left: calc(-17 * var(--u)); bottom: calc(-8 * var(--u));
+            width: calc(146.0 * var(--u)); height: calc(42.0 * var(--u));
+            background-image: url("Asset/ornament-regular.png");
+        }
+        .orn.cloud-rr {
+            right: calc(-12.8 * var(--u)); bottom: calc(-5 * var(--u));
+            width: calc(86.33 * var(--u)); height: calc(44.67 * var(--u));
+            background-image: url("Asset/cloud-regular.png");
+        }
+
+        /* ----- Member ----- */
+        .chat-message.member,
+        .chat-message.new-subscriber,
+        .chat-message.gifted-membership,
+        .chat-message.donation {
+            --box-top: url("Asset/box-member-top.png");
+            --box-mid: url("Asset/box-member-mid.png");
+            --box-bottom: url("Asset/box-member-bottom.png");
+            --tag-left: url("Asset/tag-member-left.png");
+            --tag-mid: url("Asset/tag-member-mid.png");
+            --tag-right: url("Asset/tag-member-right.png");
+            --platform: url("Asset/platform-member.png");
+            --text: #E1ECFB;
+        }
+        .chat-message.member .message::before,
+        .chat-message.new-subscriber .message::before,
+        .chat-message.gifted-membership .message::before,
+        .chat-message.donation .message::before {
+            left: calc(0 * var(--u));
+            bottom: calc(0 * var(--u));
+            width: calc(357.0 * var(--u));
+            height: calc(48.0 * var(--u));
+            background-image: url("Asset/wave-member.png");
+            background-size: 100% 100%;
+        }
+        .orn.cloud-l {
+            left: calc(-14.4 * var(--u)); top: calc(-17.4 * var(--u));
+            width: calc(90.0 * var(--u)); height: calc(35.33 * var(--u));
+            background-image: url("Asset/cloud-member-left.png");
+        }
+        .orn.cloud-r {
+            right: calc(-18.3 * var(--u)); bottom: calc(-2.9 * var(--u));
+            width: calc(129.33 * var(--u)); height: calc(44.0 * var(--u));
+            background-image: url("Asset/cloud-member-right.png");
+        }
+
+        /* ----- Moderator & Owner ----- */
+        .chat-message.moderator,
+        .chat-message.owner {
+            --box-top: url("Asset/box-moderator-top.png");
+            --box-mid: url("Asset/box-moderator-mid.png");
+            --box-bottom: url("Asset/box-moderator-bottom.png");
+            --tag-left: url("Asset/tag-moderator-left.png");
+            --tag-mid: url("Asset/tag-moderator-mid.png");
+            --tag-right: url("Asset/tag-moderator-right.png");
+            --platform: url("Asset/platform-moderator.png");
+            --text: #E1ECFB;
+        }
+        .chat-message.moderator .message::before,
+        .chat-message.owner .message::before {
+            left: calc(6 * var(--u));
+            bottom: calc(7 * var(--u));
+            width: calc(343.0 * var(--u));
+            height: calc(54.0 * var(--u));
+            background-image: url("Asset/wave-moderator.png");
+            background-size: 100% 100%;
+        }
+        .orn.cloud-ml {
+            left: calc(-17.4 * var(--u)); bottom: calc(-6.9 * var(--u));
+            width: calc(103.0 * var(--u)); height: calc(38.33 * var(--u));
+            background-image: url("Asset/cloud-moderator-left.png");
+        }
+        .orn.cloud-mr {
+            right: calc(-17.4 * var(--u)); bottom: calc(-6.9 * var(--u));
+            width: calc(103.0 * var(--u)); height: calc(38.33 * var(--u));
+            background-image: url("Asset/cloud-moderator-right.png");
+        }
+
+        /* =====================================================
+           ANIMASI: pop up biasa (seluruh pesan bersama ornamennya)
+           ===================================================== */
+        .chat-message {
+            opacity: 0;
+            transform-origin: 50% 100%;
+            animation: popIn .45s var(--bounce) forwards;
+        }
+        @keyframes popIn {
+            from { opacity: 0; scale: .7; }
+            to   { opacity: 1; scale: 1; }
+        }
+        .chat-message.fade-out {
+            animation: popOut .35s ease-in forwards;
+        }
+        @keyframes popOut {
+            from { opacity: 1; scale: 1; }
+            to   { opacity: 0; scale: .7; }
+        }
+
+        /* ----- Ornamen: diam setelah muncul ----- */
+
+        /* Awan: fade in dari tengah kotak */
+        .orn[class*="cloud"] {
+            opacity: 0;
+            animation: cloudIn .8s cubic-bezier(.2, .8, .3, 1) .2s forwards;
+        }
+        .orn.cloud-rr { --from: calc(-148 * var(--u)); }
+        .orn.cloud-l  { --from: calc(148 * var(--u)); }
+        .orn.cloud-r  { --from: calc(-133 * var(--u)); }
+        .orn.cloud-ml { --from: calc(144 * var(--u)); }
+        .orn.cloud-mr { --from: calc(-144 * var(--u)); }
+        @keyframes cloudIn {
+            from { opacity: 0; translate: var(--from) 0; }
+            to   { opacity: 1; translate: 0 0; }
+        }
+
+        /* Ornamen oranye: mask in dari kiri ke kanan */
+        .orn.swoosh {
+            clip-path: inset(0 100% 0 0);
+            animation: maskIn 1.2s ease-in-out .25s forwards;
+        }
+        @keyframes maskIn {
+            from { clip-path: inset(0 100% 0 0); }
+            to   { clip-path: inset(0 0 0 0); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .chat-message,
+            .chat-message .orn {
+                animation-duration: .01s !important;
+                animation-delay: 0s !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="chat-container">
+        <div id="message-list-wrapper">
+            <div id="spacer" style="height: 2200px; width: 100%;"></div>
+        </div>
+    </div>
+    <script>
+        window.RENZO_WIDGET = {
+            streamers: [],                          // Nama akun streamer (Owner), contoh: ["Fliriya"]
+            platforms: ["youtube", "tiktok", "twitch"],
+            showMemberBadge: false
+        };
+
+        // Ukuran otomatis mengikuti lebar Browser Source (lebar desain 440), kecuali &scale dipakai
+        (function () {
+            if (new URLSearchParams(location.search).has("scale")) return;
+            function fit() {
+                document.documentElement.style.setProperty("--k", Math.max(0.5, window.innerWidth / 440));
+            }
+            fit();
+            window.addEventListener("resize", fit);
+        })();
+
+        // Tambahkan ornamen ke setiap pesan baru, sesuai tipenya
+        (function () {
+            var ORN = {
+                regular: ["cloud-rr", "swoosh"],
+                member: ["cloud-r", "cloud-l"],
+                moderator: ["cloud-ml", "cloud-mr"]
+            };
+            ORN["new-subscriber"] = ORN["gifted-membership"] = ORN.donation = ORN.member;
+            ORN.owner = ORN.moderator;
+
+            function decorate(el) {
+                var msg = el.querySelector(".message");
+                if (!msg || el.__fliriya) return;
+                el.__fliriya = true;
+                var badge = el.querySelector(".badge");
+                if (badge) {
+                    var p = document.createElement("i");
+                    p.className = "platform";
+                    badge.appendChild(p);
+                }
+                for (var role in ORN) {
+                    if (!el.classList.contains(role)) continue;
+                    ORN[role].forEach(function (name) {
+                        var i = document.createElement("i");
+                        i.className = "orn " + name;
+                        msg.appendChild(i);
+                    });
+                    return;
+                }
+            }
+            new MutationObserver(function (list) {
+                list.forEach(function (m) {
+                    m.addedNodes.forEach(function (n) {
+                        if (n.nodeType === 1 && n.classList.contains("chat-message")) decorate(n);
+                    });
+                });
+            }).observe(document.getElementById("chat-container"), { childList: true, subtree: true });
+        })();
+    </script>
+    <script src="../../Core/renzo-chat-core.js"></script>
+</body>
+
+</html>
