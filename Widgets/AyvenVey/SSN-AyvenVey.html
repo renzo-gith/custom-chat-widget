@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fliriya Chat Overlay</title>
+    <title>Ayven Vey Chat Overlay</title>
     <!--
-        Fliriya — chat widget (Figma: Chat Widget > Fliriya, frame 971:6217)
+        Ayven Vey — chat widget (Figma: Chat Widget > Fliriya, frame 971:6217)
         Tipe: regular (biru muda + ornamen oranye + awan), member (navy + merah-emas + ombak + awan navy),
               moderator & owner (merah + oranye + ombak + awan oranye).
         Label platform (YouTube / TikTok / Twitch) mengikuti asal chat.
@@ -354,7 +354,7 @@
     </div>
     <script>
         window.RENZO_WIDGET = {
-            streamers: [],                          // Nama akun streamer (Owner), contoh: ["Fliriya"]
+            streamers: ["Ayven Vey", "ayven.vey"],  // nama akun streamer (TikTok: nickname & username)
             platforms: ["youtube", "tiktok", "twitch"],
             showMemberBadge: false,
             hideMemberships: true,                  // hanya chat: tanpa membership baru & gift membership
@@ -374,8 +374,8 @@
 
             function decorate(el) {
                 var msg = el.querySelector(".message");
-                if (!msg || el.__fliriya) return;
-                el.__fliriya = true;
+                if (!msg || el.__ayvenVey) return;
+                el.__ayvenVey = true;
                 var badge = el.querySelector(".badge");
                 if (badge) {
                     var p = document.createElement("i");
